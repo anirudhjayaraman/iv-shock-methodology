@@ -101,13 +101,13 @@ Every vol in the implemented mapping is an implied vol. To use the factor algebr
 
 $$
 IV_i^2 = \bigl(\beta_i^{\mathbb{Q}}\bigr)^2 IV_m^2 + IV_{\epsilon,i}^2,
-\qquad IV_{\epsilon,i}^2 \ge 0. \tag{A1}
+\qquad IV_{\epsilon,i}^2 \ge 0. \qquad \text{(A1)}
 $$
 
 Using the historical return beta in (A1) adds a second assumption:
 
 $$
-\beta_i^{\mathbb{Q}} = \beta_i^{\mathbb{P}} \;(\text{or the transform } b_i). \tag{A2}
+\beta_i^{\mathbb{Q}} = \beta_i^{\mathbb{P}} \;(\text{or the transform } b_i). \qquad \text{(A2)}
 $$
 
 Neither (A1) nor (A2) holds by construction. Section 6 covers (A1) and Section 4.4 covers (A2). Everything in Sections 3–5 is conditional on both.
