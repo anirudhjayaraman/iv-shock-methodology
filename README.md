@@ -35,11 +35,11 @@
 
 ### 1.2 Mapping as implemented
 
-$$
+```math
 \Delta IV_i = b_i\,\Delta IV_m,
 \qquad
 IV_{i,s} = \max\!\bigl(0,\; IV_{i,0} + b_i\,\Delta IV_m\bigr).
-$$
+```
 
 The stressed stock IV is the stock-specific baseline IV plus a beta-scaled index IV shock, floored at zero. If the mapped index shock or the beta is missing, a fallback hierarchy applies: a broader-level shock, scaled or unscaled. An unscaled fallback is equivalent to $b_i = 1$.
 
@@ -50,19 +50,19 @@ The mapping therefore combines a $\mathbb{Q}$-measure baseline and shock with a 
 - **Scenario set A:** a "stress-adjusted beta". Its definition and calibration are not documented.
 - **Scenario set B:** a linear transform of the input beta,
 
-$$
+```math
 b_i = \frac{\beta_i - 0.33}{0.67}.
-$$
+```
 
 ### 1.4 Unit of the index shock
 
 The index shock field is labelled as a *log* shock, but it is applied as an *additive* change in vol points. The two conventions are:
 
-$$
+```math
 \text{Additive:}\quad IV_{m,s} = IV_{m,0} + \Delta IV_m,
 \qquad
 \text{Log:}\quad IV_{m,s} = IV_{m,0}\,e^{s_m},\;\; s_m = \ln\frac{IV_{m,s}}{IV_{m,0}}.
-$$
+```
 
 ---
 
@@ -70,55 +70,55 @@ $$
 
 ### 2.1 Single-factor return model (physical measure)
 
-$$
+```math
 r_i = \alpha_i + \beta_i r_m + \epsilon_i,
-\qquad \operatorname{Cov}(r_m,\epsilon_i)=0,
-$$
+\qquad \mathrm{Cov}(r_m,\epsilon_i)=0,
+```
 
-$$
+```math
 \sigma_i^2 = \beta_i^2\sigma_m^2 + \sigma_\epsilon^2,
 \qquad
 \rho_{i,m} = \frac{\beta_i\sigma_m}{\sigma_i},
 \qquad
 R_i^2 = \rho_{i,m}^2 = \frac{\beta_i^2\sigma_m^2}{\sigma_i^2}.
-$$
+```
 
-So $\sigma_i = \lvert\beta_i\rvert\,\sigma_m$ only when $\sigma_\epsilon = 0$. In general, return beta is not a volatility sensitivity.
+So $\sigma_i = \lvert\beta_i\rvert\sigma_m$ only when $\sigma_\epsilon = 0$. In general, return beta is not a volatility sensitivity.
 
 ### 2.2 Local sensitivity (beta and residual variance held fixed)
 
-$$
+```math
 \frac{\partial \sigma_i}{\partial \sigma_m} = \frac{\beta_i^2\sigma_m}{\sigma_i} = \beta_i\,\rho_{i,m} \;\ge\; 0,
 \qquad
 \frac{\partial \ln\sigma_i}{\partial \ln\sigma_m} = R_i^2 \in [0,1].
-$$
+```
 
-To first order, $\Delta\sigma_i \approx \beta_i\rho_{i,m}\,\Delta\sigma_m$. The sensitivity is $\beta_i\rho_{i,m}$, not $\beta_i$, and it is never negative, whatever the sign of $\beta_i$.
+To first order, $\Delta\sigma_i \approx \beta_i\rho_{i,m}\Delta\sigma_m$. The sensitivity is $\beta_i\rho_{i,m}$, not $\beta_i$, and it is never negative, whatever the sign of $\beta_i$.
 
 ### 2.3 Bridging assumption: applying the decomposition to implied volatility
 
 Every vol in the implemented mapping is an implied vol. To use the factor algebra with implied vols, assume a single-factor structure in implied variance with loading $\beta_i^{\mathbb{Q}}$:
 
-$$
+```math
 IV_i^2 = \bigl(\beta_i^{\mathbb{Q}}\bigr)^2 IV_m^2 + IV_{\epsilon,i}^2,
 \qquad IV_{\epsilon,i}^2 \ge 0. \qquad \text{(A1)}
-$$
+```
 
 Using the historical return beta in (A1) adds a second assumption:
 
-$$
+```math
 \beta_i^{\mathbb{Q}} = \beta_i^{\mathbb{P}} \;(\text{or the transform } b_i). \qquad \text{(A2)}
-$$
+```
 
 Neither (A1) nor (A2) holds by construction. Section 6 covers (A1) and Section 4.4 covers (A2). Everything in Sections 3–5 is conditional on both.
 
 Under (A1)–(A2), the baseline implies a **hybrid correlation** and a **baseline residual implied variance**:
 
-$$
+```math
 \tilde\rho_i = \frac{\beta_i\, IV_{m,0}}{IV_{i,0}},
 \qquad
 IV_{\epsilon,i,0}^2 = IV_{i,0}^2 - \beta_i^2 IV_{m,0}^2 = IV_{i,0}^2\bigl(1-\tilde\rho_i^{\,2}\bigr).
-$$
+```
 
 Nothing forces $\lvert\tilde\rho_i\rvert \le 1$, because $\beta_i$ is a $\mathbb{P}$ estimate and the two IVs are $\mathbb{Q}$ quantities (Section 4.3).
 
@@ -130,31 +130,31 @@ Write $\Delta = \Delta IV_m$, $IV_{m,s} = IV_{m,0}+\Delta$, and drop the subscri
 
 ### 3.1 M1: additive beta scaling (implemented)
 
-$$
+```math
 IV_{i,s}^{(1)} = \max\bigl(0,\; IV_{i,0} + b\,\Delta\bigr).
-$$
+```
 
 ### 3.2 M2: total-volatility scaling (alternative raised in discussion)
 
-$$
+```math
 IV_{i,s}^{(2)} = b\, IV_{m,s}.
-$$
+```
 
-With a zero shock ($\Delta = 0$), $IV_{i,s}^{(2)} = b\,IV_{m,0} = \tilde\rho\, IV_{i,0}$. This differs from $IV_{i,0}$ unless $\tilde\rho = 1$, so M2 does not return the baseline when nothing is shocked. It is valid only if residual implied variance is zero. **M2 is rejected on this ground.**
+With a zero shock ($\Delta = 0$), $IV_{i,s}^{(2)} = bIV_{m,0} = \tilde\rho IV_{i,0}$. This differs from $IV_{i,0}$ unless $\tilde\rho = 1$, so M2 does not return the baseline when nothing is shocked. It is valid only if residual implied variance is zero. **M2 is rejected on this ground.**
 
 ### 3.3 M3: constant-residual-variance challenger
 
 Hold $\beta$ and $IV_\epsilon^2$ fixed and difference (A1) across regimes:
 
-$$
+```math
 IV_{i,s}^{(3)} = \sqrt{\,IV_{i,0}^2 + \beta^2\bigl(IV_{m,s}^2 - IV_{m,0}^2\bigr)}.
-$$
+```
 
 M3 returns the baseline exactly at $\Delta = 0$. It isolates the systematic variance passed through from the index and is defined only when the term under the root is non-negative. To first order:
 
-$$
+```math
 IV_{i,s}^{(3)} \approx IV_{i,0} + \beta\tilde\rho\,\Delta.
-$$
+```
 
 M3 is a **benchmark that follows from stated assumptions**. It is not an established IV model, and it should not be prescribed as a remediation without empirical support.
 
@@ -162,38 +162,38 @@ M3 is a **benchmark that follows from stated assumptions**. It is not an establi
 
 Equal residual implied variance in baseline and stress has no general justification: idiosyncratic risk can rise or fall in stress, and beta can change too. If (A1) holds separately in each regime:
 
-$$
+```math
 IV_{i,s}^2 = IV_{i,0}^2 + \beta_s^2 IV_{m,s}^2 - \beta_0^2 IV_{m,0}^2 + IV_{\epsilon,s}^2 - IV_{\epsilon,0}^2.
-$$
+```
 
 If $\beta$ and $IV_\epsilon$ are smooth functions of $IV_m$, the total derivative is:
 
-$$
+```math
 \frac{dIV_i}{dIV_m}
 = \underbrace{\frac{\beta^2 IV_m}{IV_i}}_{\text{systematic}}
 + \underbrace{\frac{\beta\, IV_m^2}{IV_i}\frac{d\beta}{dIV_m}}_{\text{beta drift}}
 + \underbrace{\frac{IV_\epsilon}{IV_i}\frac{dIV_\epsilon}{dIV_m}}_{\text{residual co-movement}}.
-$$
+```
 
 The last two terms can have either sign. **Without further assumptions or evidence, no general direction of bias follows** for M1 relative to the true sensitivity.
 
 A one-parameter version scales residual volatility by $k$ in stress:
 
-$$
+```math
 IV_{i,s}^{(3k)} = \sqrt{\,\beta^2 IV_{m,s}^2 + k^2\, IV_{\epsilon,0}^2\,}, \qquad k=1 \Rightarrow \text{M3}.
-$$
+```
 
 ### 3.5 M5: multiplicative (log-shock) variants
 
 If the upstream shock is a log shock $s_m$:
 
-$$
+```math
 \text{M5a (beta-scaled log):}\quad IV_{i,s} = IV_{i,0}\, e^{\,b\,s_m},
 \qquad
 \text{M5b (elasticity-consistent):}\quad IV_{i,s} \approx IV_{i,0}\, e^{\,\tilde\rho^{2} s_m}.
-$$
+```
 
-M5b applies the factor-model elasticity $\partial\ln IV_i/\partial\ln IV_m = \tilde\rho^{\,2}$ from Section 2.2.
+M5b applies the factor-model elasticity $\partial\ln IV_i/\partial\ln IV_m = \tilde\rho^{2}$ from Section 2.2.
 
 ---
 
@@ -203,18 +203,18 @@ M5b applies the factor-model elasticity $\partial\ln IV_i/\partial\ln IV_m = \ti
 
 Treat M1 as if it came from (A1) with $\beta$ held fixed, and solve for the stressed residual implied variance that M1 requires:
 
-$$
+```math
 \Delta IV_\epsilon^2
 = \bigl(IV_{i,0}+\beta\Delta\bigr)^2 - IV_{i,0}^2 - \beta^2\bigl(IV_{m,s}^2 - IV_{m,0}^2\bigr)
 = 2\beta\Delta\bigl(IV_{i,0} - \beta IV_{m,0}\bigr)
 = 2\beta\Delta\, IV_{i,0}\bigl(1-\tilde\rho\bigr).
-$$
+```
 
 The $\Delta^2$ terms cancel exactly. This gives an ordering of M1 and M3:
 
-$$
-\operatorname{sign}\!\Bigl(IV_{i,s}^{(1)} - IV_{i,s}^{(3)}\Bigr) = \operatorname{sign}\!\Bigl(\beta\,\Delta\,(1-\tilde\rho)\Bigr).
-$$
+```math
+\mathrm{sign}\!\Bigl(IV_{i,s}^{(1)} - IV_{i,s}^{(3)}\Bigr) = \mathrm{sign}\!\Bigl(\beta\,\Delta\,(1-\tilde\rho)\Bigr).
+```
 
 | Case | M1 vs M3 |
 |---|---|
@@ -233,11 +233,11 @@ Under (A1), the sensitivity $\beta\tilde\rho = \beta^2 IV_m / IV_i$ is never neg
 
 Because $\beta$ is a $\mathbb{P}$ estimate and the IVs are $\mathbb{Q}$ quantities, the baseline can be internally inconsistent:
 
-$$
+```math
 \lvert\beta\rvert\, IV_{m,0} > IV_{i,0}
 \;\Longleftrightarrow\; \lvert\tilde\rho\rvert > 1
 \;\Longleftrightarrow\; IV_{\epsilon,0}^2 < 0.
-$$
+```
 
 When this happens:
 
@@ -249,11 +249,11 @@ The frequency of $\lvert\tilde\rho\rvert>1$ across the portfolio is a diagnostic
 
 ### 4.4 The Scenario Set B beta transform
 
-The Blume (1971, 1975) shrinkage adjustment is $\beta^{\text{adj}} = 0.67\,\beta^{\text{raw}} + 0.33$. The Scenario Set B transform is exactly its inverse:
+The Blume (1971, 1975) shrinkage adjustment is $\beta^{\text{adj}} = 0.67\beta^{\text{raw}} + 0.33$. The Scenario Set B transform is exactly its inverse:
 
-$$
+```math
 b = \frac{\beta - 0.33}{0.67} \quad\Longleftrightarrow\quad \beta = 0.67\,b + 0.33.
-$$
+```
 
 - If the input $\beta$ is **already Blume-adjusted**, the transform gives back the raw beta. The reason for undoing the shrinkage in a stress setting still needs to be documented.
 - If the input $\beta$ is **raw**, the transform applies a reverse shrinkage that is not intended. Betas are pushed away from 1 by a factor of $1/0.67 \approx 1.49$ (for example, $\beta = 1.5 \mapsto 1.746$).
@@ -282,16 +282,16 @@ If the shock field is a log shock $s_m$ but is applied as additive vol points, t
 
 ## 5. Worked example
 
-**Inputs:** $IV_{m,0}=20\%$, $IV_{m,s}=40\%$ ($\Delta=+20$ vol points, $s_m=\ln 2$), $IV_{i,0}=35\%$, and $\beta = b = 1.5$, positive and the same for every method, for illustration only.
+**Inputs:** $IV_{m,0}=20$%, $IV_{m,s}=40$% ($\Delta=+20$ vol points, $s_m=\ln 2$), $IV_{i,0}=35$%, and $\beta = b = 1.5$, positive and the same for every method, for illustration only.
 
 **Derived baseline quantities:**
 
-$$
+```math
 \tilde\rho = \frac{1.5\times 0.20}{0.35} = 0.857,
 \quad \tilde\rho^{\,2} = 0.735,
 \quad \beta\tilde\rho = 1.286,
 \quad IV_{\epsilon,0}^2 = 0.1225 - 0.09 = 0.0325 \;(IV_{\epsilon,0}=18.03\%).
-$$
+```
 
 ### 5.1 Stressed IV by method
 
@@ -308,15 +308,15 @@ In this example, M1 exceeds M3 by **2.35 vol points**.
 
 ### 5.2 Residual variance implied by M1
 
-$$
+```math
 IV_{\epsilon,s}^2 = 0.65^2 - 2.25\times0.16 = 0.0625 \;(IV_{\epsilon,s}=25\%),
 \qquad
 \Delta IV_\epsilon^2 = 2(1.5)(0.20)(0.35-0.30) = 0.03 \;(+92.3\%).
-$$
+```
 
 ### 5.3 Residual-multiplier sensitivity (M3k)
 
-$IV_{i,s} = \sqrt{0.36 + 0.0325\,k^2}$:
+$IV_{i,s} = \sqrt{0.36 + 0.0325k^2}$:
 
 | $k$ | 0.5 | 1.0 | 1.387 | 1.5 | 2.0 | 3.0 |
 |---|---|---|---|---|---|---|
@@ -326,15 +326,15 @@ M1 matches a challenger in which residual implied volatility rises by about 39% 
 
 ### 5.4 Inconsistent baseline ($\tilde\rho>1$)
 
-Same inputs, but with $IV_{i,0}=25\%$:
+Same inputs, but with $IV_{i,0}=25$%:
 
-$$
+```math
 \tilde\rho = 1.2,\qquad IV_{\epsilon,0}^2 = 0.0625-0.09 = -0.0275 < 0,
-$$
+```
 
-$$
+```math
 \text{M1} = 55.00\%,\qquad \text{M3} = \sqrt{0.0625+0.27} = 57.66\%.
-$$
+```
 
 The ordering is reversed and the decomposition of the baseline is not meaningful.
 
@@ -353,15 +353,15 @@ Two strikes with baseline IVs of 40% and 35% (a 5-point skew):
 
 1. **Different measures.** $\beta_i$ is estimated from historical returns under $\mathbb{P}$. Implied vols are option prices quoted in a common unit, under $\mathbb{Q}$. They carry variance risk premia, jump and event risk, and maturity and moneyness effects.
 2. **IV is not implied variance.** A single Black–Scholes IV at one strike, squared, is not in general a risk-neutral expected variance that can be added up. The quantity closest to an additive variance is model-free implied variance, which is the price of a variance swap:
-   $$
+   ```math
    \mathrm{VAR}^{\mathbb{Q}}_{t,T} = \frac{2e^{rT}}{T}\left[\int_0^{F}\frac{P(K)}{K^2}\,dK + \int_{F}^{\infty}\frac{C(K)}{K^2}\,dK\right].
-   $$
+   ```
    The factor algebra in (A1) is most defensible in these units. Applying it strike by strike to Black–Scholes IV needs a further assumption.
 3. **Variance risk premium mismatch.** Index implied variance typically carries a larger variance risk premium than single-stock implied variance, partly because investors price correlation risk. A $\mathbb{P}$ beta scaled against $\mathbb{Q}$ vols therefore picks up a bias set by the ratio of the premia. Its sign depends on the name and the regime and is not known in advance. This is one reason $\tilde\rho$ can exceed 1.
 4. **Option-implied beta.** Under (A1) in $\mathbb{Q}$, with zero idiosyncratic skewness, a forward-looking beta can be recovered from implied moments:
-   $$
+   ```math
    \beta_i^{\mathbb{Q}} = \left(\frac{\mathrm{SKEW}_i^{\mathbb{Q}}}{\mathrm{SKEW}_m^{\mathbb{Q}}}\right)^{1/3}\left(\frac{\mathrm{VAR}_i^{\mathbb{Q}}}{\mathrm{VAR}_m^{\mathbb{Q}}}\right)^{1/2}.
-   $$
+   ```
    An alternative is to estimate it from implied volatilities combined with an implied correlation matrix. This gives a $\mathbb{Q}$-consistent benchmark for (A2).
 5. **Maturity and moneyness matching.** The index shock, the index baseline and the stock baseline must refer to the same tenor and comparable moneyness. Otherwise term-structure and skew differences enter $\tilde\rho$ and the mapping directly.
 6. **The three concepts are distinct.** Return beta, conditional return-volatility sensitivity and empirical IV sensitivity are three different objects. Showing that two of them agree does not validate the third.
@@ -374,17 +374,17 @@ Two strikes with baseline IVs of 40% and 35% (a 5-point skew):
 
 For stock $i$, using matched tenor and moneyness and a horizon $h$ consistent with the scenario horizon:
 
-$$
+```math
 \Delta IV_{i,t} = \alpha_i + \gamma_i\,\Delta IV_{m,t} + u_{i,t}.
-$$
+```
 
 Estimate it in absolute vol points, and also in logs ($\Delta\ln IV$) so that the result can be checked against the M5 variants and the shock unit.
 
 ### 7.2 Regime interaction
 
-$$
+```math
 \Delta IV_{i,t} = \alpha_i + \gamma_1\,\Delta IV_{m,t} + \gamma_2\,D_t\,\Delta IV_{m,t} + \gamma_3\,D_t + u_{i,t},
-$$
+```
 
 Here $D_t$ is a stress-regime indicator, for example historical stress windows or index IV above a threshold. The normal-regime sensitivity is $\gamma_1$ and the stressed sensitivity is $\gamma_1 + \gamma_2$. Allow for asymmetry by splitting $\Delta IV_{m,t}$ into its positive and negative parts.
 
@@ -410,7 +410,7 @@ Use Wald tests with standard errors that are robust to heteroskedasticity and au
 
 ### 7.5 Bucketing and samples
 
-- Buckets: $\tilde\rho^{\,2}$ (or $R^2$), beta, sector, capitalisation, tenor, moneyness, and liquidity of the option market.
+- Buckets: $\tilde\rho^{2}$ (or $R^2$), beta, sector, capitalisation, tenor, moneyness, and liquidity of the option market.
 - Samples: historical stress episodes (for example 2008, March 2020, 2022) and normal periods. Estimate in-sample and evaluate out-of-sample.
 
 ### 7.6 Forecast comparison
